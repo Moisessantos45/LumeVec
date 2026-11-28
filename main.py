@@ -35,11 +35,6 @@ CORS_ORIGINS = [
 ]
 
 TORCH_THREADS = int(os.getenv("TORCH_NUM_THREADS", "4"))
-try:
-    torch.set_num_threads(TORCH_THREADS)
-    torch.set_num_interop_threads(max(1, TORCH_THREADS // 2))
-except RuntimeError:
-    pass
 
 
 def fast_json_response(content: Any, status_code: int = 200, headers: Optional[Dict[str, str]] = None) -> Response:
@@ -269,6 +264,11 @@ class TokenBucketRateLimitMiddleware(BaseHTTPMiddleware):
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    try:
+        torch.set_num_threads(TORCH_THREADS)
+    except Exception:
+        pass
+
     try:
         redis_client = aioredis.from_url(
             REDIS_URL,
