@@ -412,6 +412,7 @@ async def generar_vectores(
     payload: PayloadType,
     request: Request
 ):
+    t_start = time.perf_counter()
     if isinstance(payload, CancionesContainer):
         canciones = payload.canciones
     elif isinstance(payload, list):
@@ -491,6 +492,8 @@ async def generar_vectores(
             detail="Error durante la vectorización semántica."
         )
 
+    proc_ms = (time.perf_counter() - t_start) * 1000
+
     return fast_json_response({
         "version": 1,
         "modelo": MODELO_NOMBRE,
@@ -500,7 +503,7 @@ async def generar_vectores(
         "normalizado": True,
         "total_items": len(items),
         "items": items
-    })
+    }, headers={"X-Process-Time": f"{proc_ms:.2f}ms"})
 
 
 if __name__ == "__main__":
