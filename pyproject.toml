@@ -1,13 +1,17 @@
 [project]
 name = "music-data-vec"
 version = "0.1.0"
-description = "Add your description here"
+description = "Servicio de vectorización de metadatos de música"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "fastapi>=0.165.0",
+    "numpy>=2.0.0",
     "orjson>=3.13.0",
+    "pydantic>=2.10.0",
     "redis>=8.2.0",
+    "sentence-transformers>=3.0.0",
+    "torch>=2.0.0",
     "uvicorn[standard]>=0.54.0",
 ]
 
@@ -16,3 +20,11 @@ dev = [
     "httpx>=0.29.0",
     "pytest>=9.2.0",
 ]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

@@ -31,23 +31,69 @@ Servicio de alto rendimiento para vectorización semántica de metadatos musical
 
 ## 🚀 Instalación y Puesta en Marcha
 
+### 1. Sincronizar dependencias con `uv`
 ```bash
-cd /home/moy45/Proyectos_phyton/music_data_vec
 uv sync
 ```
 
-### Ejecutar Versión Local:
+### 2. Ejecutar Versión Local:
 ```bash
 uv run python example.py
 ```
 
-### Iniciar la API:
+### 3. Iniciar la API:
 ```bash
 uv run uvicorn main:app --host 127.0.0.1 --port 8000 --workers 1
 ```
 O directamente con python:
 ```bash
 uv run python main.py
+```
+
+---
+
+## 🔧 Diagnóstico y Resolución de Problemas
+
+Si al iniciar la API obtienes un error del tipo `ModuleNotFoundError` o el servidor no levanta, sigue estas comprobaciones:
+
+### 1. Comprobación rápida de dependencias
+Ejecuta el siguiente comando para verificar qué paquetes están instalados en el entorno:
+```bash
+uv run python -c "
+for pkg in ['fastapi', 'uvicorn', 'orjson', 'redis', 'torch', 'sentence_transformers', 'pydantic']:
+    try:
+        __import__(pkg)
+        print(f'✅ {pkg}')
+    except Exception as e:
+        print(f'❌ {pkg}: {e}')
+"
+```
+
+### 2. Si faltan `torch` o `sentence_transformers`
+En servidores sin GPU dedicada (CPU-only), instala la versión ligera de PyTorch para CPU (pesa ~180 MB frente a los 3 GB de CUDA) y el paquete de Sentence Transformers:
+```bash
+uv pip install torch --index-url https://download.pytorch.org/whl/cpu
+uv pip install sentence-transformers
+```
+
+### 3. Si falta `redis` o `orjson`
+Instálalos directamente con:
+```bash
+uv add orjson redis
+```
+
+### 4. Verificar importación limpia del módulo
+Antes de iniciar con Uvicorn o un gestor de procesos, comprueba que `main.py` cargue sin excepciones:
+```bash
+uv run python -c "import main; print('✅ Módulo main cargado correctamente')"
+```
+
+### 5. Verificar que Redis esté en ejecución
+El Rate Limiter requiere Redis para almacenar tokens de forma atómica:
+```bash
+sudo systemctl status redis
+# Si está detenido:
+sudo systemctl start redis
 ```
 
 ---
